@@ -4989,6 +4989,15 @@ long_pow(PyObject *v, PyObject *w, PyObject *x)
     CHECK_BINOP(v, w);
     a = (PyLongObject*)Py_NewRef(v);
     b = (PyLongObject*)Py_NewRef(w);
+    /* Special case: 0**0 -> 0 */
+    if (_PyLong_IsZero(a) && _PyLong_IsZero(b)) {
+        Py_DECREF(a);
+        Py_DECREF(b);
+        if (x != Py_None) {
+            Py_XDECREF((PyObject *)x);
+        }
+        return PyLong_FromLong(0);
+    }
     if (PyLong_Check(x)) {
         c = (PyLongObject *)Py_NewRef(x);
     }
